@@ -1,0 +1,60 @@
+import type { Questao } from '../../types';
+import { criar } from './criar';
+
+const { mc, tf, tri, par, ord, lac } = criar('triagem');
+const MAN = 'Protocolo de Manchester: Pinto Júnior, Salgado e Chianca, Rev. Latino-Am. Enfermagem, 2012.';
+const C661 = 'Resolução COFEN nº 661/2021 (classificação de risco).';
+
+export const TRIAGEM: Questao[] = [
+  mc('tri-01', 1, 'No Protocolo de Manchester, qual o tempo-alvo de atendimento da cor AMARELA?', ['Até 60 minutos', 'Imediato', 'Até 10 minutos', 'Até 120 minutos'],
+    'Amarelo = urgente, até 60 min. Vermelho é imediato (0), laranja 10, verde 120 e azul 240 minutos.', MAN),
+  mc('tri-02', 1, 'No Protocolo de Manchester, qual o tempo-alvo de atendimento da cor LARANJA?', ['Até 10 minutos', 'Até 60 minutos', 'Imediato', 'Até 30 minutos'],
+    'Laranja = muito urgente, até 10 min.', MAN),
+  mc('tri-03', 1, 'No Protocolo de Manchester, qual o tempo-alvo de atendimento da cor VERDE?', ['Até 120 minutos', 'Até 60 minutos', 'Até 240 minutos', 'Até 30 minutos'],
+    'Verde = pouco urgente, até 120 min.', MAN),
+  mc('tri-04', 1, 'No Protocolo de Manchester, qual o tempo-alvo de atendimento da cor AZUL?', ['Até 240 minutos', 'Até 120 minutos', 'Até 60 minutos', 'Até 24 horas'],
+    'Azul = não urgente, até 240 min.', MAN),
+  par('tri-05', 2, 'Associe cada cor à sua categoria no Manchester.', [
+    ['Vermelho', 'Emergente'],
+    ['Laranja', 'Muito urgente'],
+    ['Amarelo', 'Urgente'],
+    ['Verde', 'Pouco urgente'],
+    ['Azul', 'Não urgente'],
+  ], 'São 5 categorias, da maior para a menor prioridade: emergente, muito urgente, urgente, pouco urgente e não urgente.', MAN),
+  ord('tri-06', 2, 'Ordene as cores da MAIOR para a MENOR prioridade.', ['Vermelho', 'Laranja', 'Amarelo', 'Verde', 'Azul'],
+    'Tempos-alvo: 0, 10, 60, 120 e 240 minutos.', MAN),
+  tf('tri-07', 1, 'No âmbito da equipe de enfermagem, a classificação de risco é atividade privativa do enfermeiro.', true,
+    'A Resolução COFEN 661/2021 define a classificação de risco como privativa do enfermeiro, com capacitação específica no protocolo adotado.', C661),
+  tf('tri-08', 2, 'Na falta do enfermeiro, o técnico de enfermagem treinado no protocolo pode fazer a classificação de risco.', false,
+    'Não pode: a atividade é privativa do enfermeiro, que precisa de capacitação específica no protocolo da instituição.', C661),
+  tf('tri-09', 1, 'A classificação de risco define o diagnóstico médico do paciente.', false,
+    'Ela define a prioridade clínica, isto é, em quanto tempo o paciente deve ser atendido. Não é diagnóstico.', MAN),
+  mc('tri-10', 2, 'No Manchester, o que define a cor do paciente?', [
+    'O discriminador encontrado no fluxograma da queixa principal',
+    'A ordem de chegada ao serviço',
+    'O diagnóstico médico provável',
+    'A idade do paciente',
+  ], 'O enfermeiro escolhe o fluxograma pela queixa principal e segue os discriminadores; o primeiro discriminador positivo define a cor.', MAN),
+  lac('tri-11', 1, 'Na classificação de risco, o fluxograma é escolhido a partir da ____ do paciente.', ['queixa principal', 'idade', 'ordem de chegada', 'convênio'],
+    'O enfermeiro ouve a queixa principal e seleciona o fluxograma correspondente.', MAN),
+  tf('tri-12', 2, 'O paciente deve ser reavaliado, e reclassificado se preciso, quando o quadro mudar ou o tempo-alvo da sua cor for ultrapassado.', true,
+    'A classificação é dinâmica: o quadro pode piorar enquanto o paciente espera.', MAN),
+  tri('tri-13', 1, 'Homem de 58 anos chega carregado, não responde e não respira normalmente.', 'vermelho',
+    'Via aérea e respiração comprometidas são risco imediato de morte: vermelho, atendimento imediato.', MAN),
+  tri('tri-14', 1, 'Criança engasgada, com estridor, cianose e grande esforço para respirar.', 'vermelho',
+    'Via aérea comprometida: vermelho, atendimento imediato.', MAN),
+  tri('tri-15', 2, 'Paciente pálido e suado, pulso fino e rápido, PA 70/40 mmHg, depois de vomitar sangue.', 'vermelho',
+    'Sinais de choque são discriminador de emergência: vermelho.', MAN),
+  tri('tri-16', 1, 'Mulher de 30 anos chega em crise convulsiva.', 'vermelho',
+    'Paciente convulsionando no momento da avaliação é classificado como vermelho.', MAN),
+  tri('tri-17', 2, 'Homem de 55 anos com dor no peito em aperto há 40 minutos, intensidade 9 em 10, suado.', 'laranja',
+    'Dor intensa (8 a 10) e dor torácica de provável origem cardíaca são discriminadores laranja: até 10 minutos.', MAN),
+  tri('tri-18', 2, 'Adolescente torceu o tornozelo há 1 hora; dor 6 em 10; apoia o pé com dificuldade; sem deformidade.', 'amarelo',
+    'Dor moderada (5 a 7) é discriminador amarelo: até 60 minutos.', MAN),
+  tri('tri-19', 1, 'Adulto com pequeno corte no dedo há 2 horas, sangramento já controlado, dor 2 em 10.', 'verde',
+    'Dor leve recente, sem outro discriminador: verde, até 120 minutos.', MAN),
+  tri('tri-20', 1, 'Paciente sem queixa aguda vem pedir a renovação de uma receita de uso contínuo.', 'azul',
+    'Sem queixa aguda nem discriminadores: azul, não urgente.', MAN),
+  tri('tri-21', 2, 'Homem com sangramento em jato, contínuo, em ferimento na coxa, que não para com compressão.', 'vermelho',
+    'Hemorragia exsanguinante é risco imediato de morte: vermelho.', MAN),
+];
