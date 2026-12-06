@@ -655,4 +655,100 @@ export const GERADORES: Gerador[] = [
       );
     },
   },
+  {
+    id: 'noradrenalina-dose',
+    tema: 'uti',
+    dif: 3,
+    nivelMin: 4,
+    gerar: (r) => {
+      for (;;) {
+        const [mg, ml] = pick(r, [[4, 250], [8, 250], [16, 250]] as const);
+        const conc = (mg * 1000) / ml;
+        const peso = 5 * int(r, 10, 20);
+        const vazao = int(r, 4, 40);
+        const dose = (vazao * conc) / 60 / peso;
+        if (dose < 0.02 || dose > 1.5) continue;
+        const arred = Math.round(dose * 100) / 100;
+        return {
+          id: 'gen:noradrenalina-dose',
+          tema: 'uti',
+          dif: 3,
+          tipo: 'calc',
+          fonte: 'Cálculo de drogas vasoativas: mcg/kg/min = (mL/h × mcg/mL) ÷ 60 ÷ peso.',
+          enunciado: `Norepinefrina ${mg} mg em ${ml} mL (${f(conc)} mcg/mL), correndo a ${vazao} mL/h, em paciente de ${peso} kg. Qual a dose em mcg/kg/min? (2 casas decimais)`,
+          unidade: 'mcg/kg/min',
+          resposta: dose,
+          tolerancia: 0.006,
+          mostrar: `≈ ${f(arred)} mcg/kg/min`,
+          explica: `${vazao} × ${f(conc)} = ${f(vazao * conc)} mcg/h; ÷ 60 = ${f(Math.round((vazao * conc) / 6) / 10)} mcg/min; ÷ ${peso} kg ≈ ${f(arred)} mcg/kg/min.`,
+        };
+      }
+    },
+  },
+  {
+    id: 'noradrenalina-vazao',
+    tema: 'uti',
+    dif: 3,
+    nivelMin: 4,
+    gerar: (r) => {
+      for (;;) {
+        const [mg, ml] = pick(r, [[4, 250], [8, 250]] as const);
+        const conc = (mg * 1000) / ml;
+        const peso = 5 * int(r, 10, 20);
+        const dose = pick(r, [0.05, 0.1, 0.15, 0.2, 0.3]);
+        const vazao = (dose * peso * 60) / conc;
+        if (!Number.isInteger(vazao * 10)) continue;
+        return {
+          id: 'gen:noradrenalina-vazao',
+          tema: 'uti',
+          dif: 3,
+          tipo: 'calc',
+          fonte: 'Cálculo de drogas vasoativas: mL/h = mcg/kg/min × peso × 60 ÷ concentração (mcg/mL).',
+          enunciado: `Prescrição de norepinefrina ${f(dose)} mcg/kg/min para paciente de ${peso} kg. Solução: ${mg} mg em ${ml} mL (${f(conc)} mcg/mL). Qual a vazão na bomba?`,
+          unidade: 'mL/h',
+          resposta: vazao,
+          tolerancia: 0.1,
+          explica: `${f(dose)} × ${peso} = ${f(dose * peso)} mcg/min; × 60 = ${f(dose * peso * 60)} mcg/h; ÷ ${f(conc)} = ${f(vazao)} mL/h.`,
+        };
+      }
+    },
+  },
+  {
+    id: 'alteplase-avc',
+    tema: 'avc-iam',
+    dif: 3,
+    nivelMin: 3,
+    gerar: (r) => {
+      const peso = int(r, 50, 115);
+      const teto = peso * 0.9 > 90;
+      const total = teto ? 90 : Math.round(peso * 9) / 10;
+      const base = {
+        id: 'gen:alteplase-avc',
+        tema: 'avc-iam',
+        dif: 3 as Dif,
+        tipo: 'calc' as const,
+        unidade: 'mg',
+        fonte: 'AHA/ASA, Diretriz para o manejo inicial do AVC isquêmico agudo (2019): alteplase 0,9 mg/kg, máximo 90 mg, 10% em bolus.',
+      };
+      const conta = teto ? `0,9 × ${peso} = ${f(Math.round(peso * 9) / 10)} mg passaria do teto, então a dose total é 90 mg` : `0,9 × ${peso} = ${f(total)} mg`;
+      if (r() < 0.4) {
+        const bolus = Math.round(total * 10) / 100;
+        return {
+          ...base,
+          enunciado: `AVC isquêmico, paciente de ${peso} kg. Alteplase 0,9 mg/kg (máximo 90 mg), com 10% em bolus. Quantos mg vão no bolus?`,
+          resposta: total / 10,
+          tolerancia: 0.06,
+          mostrar: `${f(bolus)} mg`,
+          explica: `${conta}. Bolus: 10% = ${f(bolus)} mg em 1 minuto; o resto corre em 60 minutos.`,
+        };
+      }
+      return {
+        ...base,
+        enunciado: `AVC isquêmico, paciente de ${peso} kg. Alteplase 0,9 mg/kg, no máximo 90 mg. Qual a dose total?`,
+        resposta: total,
+        tolerancia: 0.1,
+        explica: `${conta}. 10% vai em bolus e o restante em 60 minutos.`,
+      };
+    },
+  },
 ];
