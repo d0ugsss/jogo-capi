@@ -1469,9 +1469,12 @@ h3 {
 }
 
 .abertura {
-  width: 100%;
-  max-height: 46dvh;
-  object-fit: contain;
+  display: block;
+  width: min(100%, 38dvh);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 28px;
 }
 
 .boas-vindas form {
@@ -1733,4 +1736,96 @@ img {
 .correcao-item .fonte {
   font-size: 12px;
   color: var(--sub);
+}
+
+/* ---------- Capi animada ---------- */
+
+.capi-toque {
+  display: block;
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 24px;
+}
+
+.capi-area .capi,
+.resultado .capi,
+.revisar .capi {
+  transform-origin: 50% 100%;
+  animation: respira 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes respira {
+  to {
+    transform: scale(1.015, 1.035);
+  }
+}
+
+.capi.humor-descanso {
+  animation-duration: 4s !important;
+}
+
+.capi.humor-pensando {
+  animation: balanca 2.2s ease-in-out infinite alternate !important;
+}
+
+@keyframes balanca {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+.capi.humor-acerto,
+.capi.humor-nivel,
+.capi.humor-ofensiva {
+  animation: pulinho 0.7s cubic-bezier(0.3, 0.7, 0.4, 1.4) 3, respira 2.6s ease-in-out 2.1s infinite alternate !important;
+}
+
+@keyframes pulinho {
+  40% {
+    transform: translateY(-14px) scale(1.03);
+  }
+}
+
+.capi.humor-erro {
+  animation: ops 0.6s ease-in-out 2, respira 2.6s ease-in-out 1.2s infinite alternate !important;
+}
+
+@keyframes ops {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+.capi.humor-tchau {
+  transform-origin: 50% 100%;
+  animation: balanca 0.5s ease-in-out 6 alternate;
+}
+
+.capi.cutucada {
+  animation: cutucada 0.6s cubic-bezier(0.3, 0.7, 0.4, 1.5), respira 2.6s ease-in-out 0.6s infinite alternate !important;
+}
+
+@keyframes cutucada {
+  30% {
+    transform: translateY(-18px) rotate(-4deg) scale(1.05);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg) scale(0.97, 1.03);
+  }
+}
+
+.celebra .insignia-grande {
+  animation: gira-entra 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3), flutua 2.4s ease-in-out 0.9s infinite alternate;
+}
+
+@keyframes flutua {
+  to {
+    transform: translateY(-8px);
+  }
 }

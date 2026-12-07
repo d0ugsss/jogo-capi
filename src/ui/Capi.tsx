@@ -4,7 +4,8 @@ export type Humor = 'base' | 'acerto' | 'erro' | 'pensando' | 'nivel' | 'ofensiv
 
 /** A Capi: usa capi-<humor>.png quando existir; até lá, um desenho simples em SVG. */
 export function Capi({ humor = 'base', class: cls = 'capi' }: { humor?: Humor; class?: string }) {
-  return <Img nome={`capi-${humor}`} class={cls} alt="Capi, a capivara mascote" reserva={<CapiSvg humor={humor} class={cls} />} />;
+  const classe = `${cls} humor-${humor}`;
+  return <Img nome={`capi-${humor}`} class={classe} alt="Capi, a capivara mascote" reserva={<CapiSvg humor={humor} class={classe} />} />;
 }
 
 const PELO = '#B5835A';

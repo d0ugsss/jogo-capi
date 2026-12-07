@@ -10,7 +10,7 @@ export function Revisar() {
   const total = Object.keys(p.revisao).length;
 
   return (
-    <div class="tela" style={{ textAlign: 'center' }}>
+    <div class="tela revisar" style={{ textAlign: 'center' }}>
       <h1 class="titulo-tela" style={{ textAlign: 'left' }}>
         Revisar
       </h1>

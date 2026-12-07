@@ -112,9 +112,20 @@ export function BarraNivel({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
+/** O que a Capi diz quando a Tata toca nela. */
+const CUTUCADAS = [
+  'Ei, isso faz cócegas!',
+  'Já bebeu água hoje? Hidratação também é cuidado.',
+  'Higienizou as mãos? Os 5 momentos, hein!',
+  'Capivara calma, plantão tranquilo.',
+  'Uma questãozinha antes do café?',
+  'Você é a melhor enfermeira que eu conheço!',
+];
+
 export function Inicio() {
   const app = useApp();
   const { p } = app;
+  const [toques, setToques] = useState(0);
   const of = ofensivaVisivel(p);
   const feitas = sessoesHoje(p);
   const metaOk = feitas >= p.metaDiaria;
@@ -132,6 +143,7 @@ export function Inicio() {
     humor = 'ofensiva';
     fala = `${of.dias} dias seguidos! Não deixa a chama apagar.`;
   }
+  if (toques > 0) fala = CUTUCADAS[(toques - 1) % CUTUCADAS.length];
 
   return (
     <div class="tela">
@@ -157,7 +169,9 @@ export function Inicio() {
 
       <div class="capi-area">
         <div class="balao">{fala}</div>
-        <Capi humor={humor} />
+        <button class="capi-toque" aria-label="Cutucar a Capi" onClick={() => setToques((n) => n + 1)}>
+          <Capi key={toques} humor={humor} class={toques ? 'capi cutucada' : 'capi'} />
+        </button>
       </div>
 
       <BarraNivel />

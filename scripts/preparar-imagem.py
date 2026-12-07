@@ -2,8 +2,11 @@
 
 Uso: python3 scripts/preparar-imagem.py <arquivo de entrada> <nome> [--fundo]
 
+Com o nome icone-app, gera os ícones do app em public/icons.
+
 - Se a imagem não tiver transparência, remove o fundo claro ligado às bordas.
   Com --fundo, mantém o fundo (para a abertura e o ícone).
+- Tira o halo quase invisível e os pontinhos soltos em volta do desenho.
 - Corta a sobra em volta do desenho e devolve uma margem igual nos quatro lados,
   em formato quadrado: nada fica cortado e a personagem fica centralizada.
 - Salva em public/img/<nome>.png com 720 × 720 px, em paleta de 256 cores (arquivo leve).
@@ -47,6 +50,56 @@ def tirar_fundo(im: Image.Image) -> Image.Image:
     return im
 
 
+def limpar(im: Image.Image) -> Image.Image:
+    """Tira o halo quase invisível e os pontinhos soltos que o gerador deixa em volta do desenho."""
+    import numpy as np
+
+    rgba = np.array(im.convert('RGBA'))
+    a = rgba[:, :, 3]
+    a[a < 24] = 0
+    a[a >= 240] = 255
+    h, w = a.shape
+    cheio = (a > 0).ravel().tolist()
+    visto = bytearray(h * w)
+    minimo = max(60, h * w // 8000)  # manchas menores que isso são sujeira
+    for inicio in range(h * w):
+        if not cheio[inicio] or visto[inicio]:
+            continue
+        pilha = [inicio]
+        visto[inicio] = 1
+        grupo = []
+        while pilha:
+            i = pilha.pop()
+            grupo.append(i)
+            y, x = divmod(i, w)
+            for j in (i - 1 if x else -1, i + 1 if x < w - 1 else -1, i - w if y else -1, i + w if y < h - 1 else -1):
+                if j >= 0 and cheio[j] and not visto[j]:
+                    visto[j] = 1
+                    pilha.append(j)
+        if len(grupo) < minimo:
+            a.ravel()[grupo] = 0
+    rgba[:, :, 3] = a
+    return Image.fromarray(rgba, 'RGBA')
+
+
+def gerar_icones(entrada: str) -> None:
+    """Gera os ícones do app (tela de início do iPhone, Android e navegador) a partir da imagem do ícone."""
+    im = Image.open(entrada).convert('RGB')
+    w, h = im.size
+    lado = min(w, h)
+    im = im.crop(((w - lado) // 2, (h - lado) // 2, (w + lado) // 2, (h + lado) // 2))
+    fundo = im.getpixel((4, 4))
+    pasta = Path(__file__).resolve().parent.parent / 'public' / 'icons'
+    for nome, tamanho in (('icon-192.png', 192), ('icon-512.png', 512), ('apple-touch-icon.png', 180)):
+        im.resize((tamanho, tamanho), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(pasta / nome, optimize=True)
+    # Ícone "maskable" do Android: o sistema recorta em círculo, então o desenho fica em 80% do quadro.
+    tela = Image.new('RGB', (512, 512), fundo)
+    menor = im.resize((410, 410), Image.LANCZOS)
+    tela.paste(menor, (51, 51))
+    tela.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(pasta / 'icon-maskable-512.png', optimize=True)
+    print('public/icons atualizados a partir de', Path(entrada).name)
+
+
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     manter_fundo = '--fundo' in sys.argv
@@ -54,6 +107,9 @@ def main() -> None:
         print(__doc__)
         sys.exit(1)
     entrada, nome = args
+    if nome == 'icone-app':
+        gerar_icones(entrada)
+        return
     im = Image.open(entrada).convert('RGBA')
 
     if manter_fundo:
@@ -62,7 +118,8 @@ def main() -> None:
         alfa = im.getchannel('A')
         if alfa.getextrema()[0] == 255:
             im = tirar_fundo(im)
-        caixa = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
+        im = limpar(im)
+        caixa = im.getchannel('A').getbbox()
         if not caixa:
             sys.exit('Imagem vazia.')
         im = im.crop(caixa)
